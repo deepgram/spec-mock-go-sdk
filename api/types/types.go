@@ -3484,7 +3484,9 @@ type TranscribeInput struct {
 	// the transcript.
 	Dictation *bool `json:"-"`
 	
-	Encoding *string `json:"-"`
+	// Audio codec of the submitted audio. Needed only for raw (headerless) audio,
+	// together with sample_rate and channels .
+	Encoding Encoding `json:"-"`
 	
 	// Attach arbitrary key-value pairs to the request; they are echoed in the
 	// response metadata extra map. Wire syntax is repeated ?extra=KEY:VALUE
@@ -3604,7 +3606,7 @@ func (v *TranscribeInput) SerializeMembers(s smithy.ShapeSerializer) {
 	if v.DiarizeModel != nil { s.WriteString(schemas.TranscribeInput_diarizeModel, *v.DiarizeModel) }
 	if v.DiarizeVersion != nil { s.WriteString(schemas.TranscribeInput_diarizeVersion, *v.DiarizeVersion) }
 	if v.Dictation != nil { s.WriteBool(schemas.TranscribeInput_dictation, *v.Dictation) }
-	if v.Encoding != nil { s.WriteString(schemas.TranscribeInput_encoding, *v.Encoding) }
+	if v.Encoding != "" { s.WriteString(schemas.TranscribeInput_encoding, string(v.Encoding)) }
 	if v.Extra != nil { serializeStringList(s, schemas.TranscribeInput_extra, v.Extra) }
 	if v.FillerWords != nil { s.WriteBool(schemas.TranscribeInput_fillerWords, *v.FillerWords) }
 	if v.Intents != nil { s.WriteString(schemas.TranscribeInput_intents, *v.Intents) }

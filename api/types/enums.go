@@ -202,6 +202,43 @@ func (WarningType) Values() []WarningType {
 	}
 }
 
+type Encoding string
+
+// Enum values for Encoding
+const (
+	EncodingLinear16 Encoding = "linear16"
+	EncodingLinear32 Encoding = "linear32"
+	EncodingFlac Encoding = "flac"
+	EncodingMulaw Encoding = "mulaw"
+	EncodingAlaw Encoding = "alaw"
+	EncodingAmrNb Encoding = "amr-nb"
+	EncodingAmrWb Encoding = "amr-wb"
+	EncodingOpus Encoding = "opus"
+	EncodingOggOpus Encoding = "ogg-opus"
+	EncodingSpeex Encoding = "speex"
+	EncodingG729 Encoding = "g729"
+)
+
+// Values returns all known values for Encoding. Note that this can be expanded in
+// the future, and so it is only as up to date as the client.
+//
+// The ordering of this slice is not guaranteed to be stable across updates.
+func (Encoding) Values() []Encoding {
+	return []Encoding{
+		"linear16",
+		"linear32",
+		"flac",
+		"mulaw",
+		"alaw",
+		"amr-nb",
+		"amr-wb",
+		"opus",
+		"ogg-opus",
+		"speex",
+		"g729",
+	}
+}
+
 type WsErrorVariant string
 
 // Enum values for WsErrorVariant
