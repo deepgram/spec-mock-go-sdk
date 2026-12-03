@@ -3451,14 +3451,14 @@ type TranscribeInput struct {
 	CustomIntent []string `json:"-"`
 	
 	// Detection strictness for custom intents. See custom_topic_mode .
-	CustomIntentMode *string `json:"-"`
+	CustomIntentMode DetectionStrictness `json:"-"`
 	
 	// Custom topics to bias topic detection toward. Wire syntax is repeated
 	// ?custom_topic=... . Max 100 entries, each <= 120 chars. Use with topics=true .
 	CustomTopic []string `json:"-"`
 	
 	// Detection strictness for custom topics.
-	CustomTopicMode *string `json:"-"`
+	CustomTopicMode DetectionStrictness `json:"-"`
 	
 	// Enable entity detection. Accepts true , false or the name of an
 	// entity-recognition model, for example latest . An unknown model name is a 400.
@@ -3595,9 +3595,9 @@ func (v *TranscribeInput) SerializeMembers(s smithy.ShapeSerializer) {
 	if v.CallbackMethod != "" { s.WriteString(schemas.TranscribeInput_callbackMethod, string(v.CallbackMethod)) }
 	if v.ContentType != nil { s.WriteString(schemas.TranscribeInput_contentType, *v.ContentType) }
 	if v.CustomIntent != nil { serializeStringList(s, schemas.TranscribeInput_customIntent, v.CustomIntent) }
-	if v.CustomIntentMode != nil { s.WriteString(schemas.TranscribeInput_customIntentMode, *v.CustomIntentMode) }
+	if v.CustomIntentMode != "" { s.WriteString(schemas.TranscribeInput_customIntentMode, string(v.CustomIntentMode)) }
 	if v.CustomTopic != nil { serializeStringList(s, schemas.TranscribeInput_customTopic, v.CustomTopic) }
-	if v.CustomTopicMode != nil { s.WriteString(schemas.TranscribeInput_customTopicMode, *v.CustomTopicMode) }
+	if v.CustomTopicMode != "" { s.WriteString(schemas.TranscribeInput_customTopicMode, string(v.CustomTopicMode)) }
 	if v.DetectEntities != nil { s.WriteString(schemas.TranscribeInput_detectEntities, *v.DetectEntities) }
 	if v.DetectLanguage != nil { serializeStringList(s, schemas.TranscribeInput_detectLanguage, v.DetectLanguage) }
 	if v.Diarize != nil { s.WriteBool(schemas.TranscribeInput_diarize, *v.Diarize) }

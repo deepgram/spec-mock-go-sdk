@@ -160,6 +160,25 @@ func (CallbackMethod) Values() []CallbackMethod {
 	}
 }
 
+type DetectionStrictness string
+
+// Enum values for DetectionStrictness
+const (
+	DetectionStrictnessExtended DetectionStrictness = "extended"
+	DetectionStrictnessStrict DetectionStrictness = "strict"
+)
+
+// Values returns all known values for DetectionStrictness. Note that this can be
+// expanded in the future, and so it is only as up to date as the client.
+//
+// The ordering of this slice is not guaranteed to be stable across updates.
+func (DetectionStrictness) Values() []DetectionStrictness {
+	return []DetectionStrictness{
+		"extended",
+		"strict",
+	}
+}
+
 type WarningType string
 
 // Enum values for WarningType
