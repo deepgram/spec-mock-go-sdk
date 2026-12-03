@@ -11,6 +11,7 @@
 // SageMaker bidi framing is event-stream-based but carries the
 // same logical messages defined by @messageType / @binaryFrame.
 
+
 package sagemaker
 
 import (
@@ -56,15 +57,9 @@ func OpenStream[C any, S any](
 		return nil, fmt.Errorf("sagemaker.OpenStream: nil unmarshal")
 	}
 	req := &sagemakerruntimehttp2.InvokeEndpointWithBidirectionalStreamInput{EndpointName: &endpointName}
-	if modelInvocationPath != "" {
-		req.ModelInvocationPath = &modelInvocationPath
-	}
-	if modelQueryString != "" {
-		req.ModelQueryString = &modelQueryString
-	}
-	if targetVariant != "" {
-		req.TargetVariant = &targetVariant
-	}
+	if modelInvocationPath != "" { req.ModelInvocationPath = &modelInvocationPath }
+	if modelQueryString != "" { req.ModelQueryString = &modelQueryString }
+	if targetVariant != "" { req.TargetVariant = &targetVariant }
 	setStringField(req, "TargetModel", targetModel)
 	setStringField(req, "InferenceId", inferenceID)
 	setStringField(req, "EnableExplanations", enableExplanations)
@@ -80,17 +75,11 @@ func OpenStream[C any, S any](
 }
 
 func setStringField(target any, name string, value string) {
-	if value == "" {
-		return
-	}
+	if value == "" { return }
 	v := reflect.ValueOf(target)
-	if v.Kind() != reflect.Ptr || v.IsNil() {
-		return
-	}
+	if v.Kind() != reflect.Ptr || v.IsNil() { return }
 	f := v.Elem().FieldByName(name)
-	if !f.IsValid() || !f.CanSet() || f.Kind() != reflect.Ptr || f.Type().Elem().Kind() != reflect.String {
-		return
-	}
+	if !f.IsValid() || !f.CanSet() || f.Kind() != reflect.Ptr || f.Type().Elem().Kind() != reflect.String { return }
 	f.Set(reflect.ValueOf(&value))
 }
 
