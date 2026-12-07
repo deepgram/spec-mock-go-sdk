@@ -239,6 +239,25 @@ func (Encoding) Values() []Encoding {
 	}
 }
 
+type SummaryStatus string
+
+// Enum values for SummaryStatus
+const (
+	SummaryStatusSuccess SummaryStatus = "success"
+	SummaryStatusFailure SummaryStatus = "failure"
+)
+
+// Values returns all known values for SummaryStatus. Note that this can be
+// expanded in the future, and so it is only as up to date as the client.
+//
+// The ordering of this slice is not guaranteed to be stable across updates.
+func (SummaryStatus) Values() []SummaryStatus {
+	return []SummaryStatus{
+		"success",
+		"failure",
+	}
+}
+
 type WsErrorVariant string
 
 // Enum values for WsErrorVariant

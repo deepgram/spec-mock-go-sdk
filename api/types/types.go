@@ -2390,65 +2390,6 @@ func (v *PhonemeWord) Deserialize(d smithy.ShapeDeserializer) error {
 	})
 }
 
-type SitSentimentSegment struct {
-	
-	// This member is required.
-	EndWord *int32 `json:"end_word"`
-	
-	// This member is required.
-	Sentiment Sentiment `json:"sentiment"`
-	
-	// This member is required.
-	SentimentScore *float64 `json:"sentiment_score"`
-	
-	// This member is required.
-	StartWord *int32 `json:"start_word"`
-	
-	Text *string `json:"text,omitempty"`
-	
-	noSmithyDocumentSerde
-}
-
-func (v *SitSentimentSegment) Serialize(s smithy.ShapeSerializer) {
-	s.WriteStruct(schemas.SitSentimentSegment)
-	v.SerializeMembers(s)
-	s.CloseStruct()
-}
-
-func (v *SitSentimentSegment) SerializeMembers(s smithy.ShapeSerializer) {
-	if v.EndWord != nil { s.WriteInt32(schemas.SitSentimentSegment_endWord, *v.EndWord) }
-	if v.Sentiment != "" { s.WriteString(schemas.SitSentimentSegment_sentiment, string(v.Sentiment)) }
-	if v.SentimentScore != nil { s.WriteFloat64(schemas.SitSentimentSegment_sentimentScore, *v.SentimentScore) }
-	if v.StartWord != nil { s.WriteInt32(schemas.SitSentimentSegment_startWord, *v.StartWord) }
-	if v.Text != nil { s.WriteString(schemas.SitSentimentSegment_text, *v.Text) }
-}
-func (v *SitSentimentSegment) Deserialize(d smithy.ShapeDeserializer) error {
-	return smithy.ReadStruct(d, schemas.SitSentimentSegment, func(s *smithy.Schema) error {
-		switch s {
-			case schemas.SitSentimentSegment_endWord:
-			v.EndWord = new(int32)
-			return d.ReadInt32(schemas.SitSentimentSegment_endWord, v.EndWord)
-			case schemas.SitSentimentSegment_sentiment:
-			var ev string
-			if err := d.ReadString(schemas.SitSentimentSegment_sentiment, &ev); err != nil {
-			    return err
-			}
-			v.Sentiment = Sentiment(ev)
-			return nil
-			case schemas.SitSentimentSegment_sentimentScore:
-			v.SentimentScore = new(float64)
-			return d.ReadFloat64(schemas.SitSentimentSegment_sentimentScore, v.SentimentScore)
-			case schemas.SitSentimentSegment_startWord:
-			v.StartWord = new(int32)
-			return d.ReadInt32(schemas.SitSentimentSegment_startWord, v.StartWord)
-			case schemas.SitSentimentSegment_text:
-			v.Text = new(string)
-			return d.ReadString(schemas.SitSentimentSegment_text, v.Text)
-		}
-		return nil
-	})
-}
-
 type Summary struct {
 	
 	// This member is required.
@@ -2772,15 +2713,17 @@ type Alternative struct {
 	// ?detect_language=true .
 	Languages []string `json:"languages,omitempty"`
 	
+	// The language hints in effect for this audio, whether or not those languages
+	// were detected. Omitted for models that do not take language hints. An empty list
+	// means a hint-capable model was given none.
+	LanguagesHinted []string `json:"languages_hinted,omitempty"`
+	
 	// Paragraph segmentation. Present when ?paragraphs=true or when smart formatting
 	// groups the transcript.
 	Paragraphs *Paragraphs `json:"paragraphs,omitempty"`
 	
 	// Phoneme-level annotations. Rare; present when ?phoneme_lattice=true .
 	Phonemes []PhonemeWord `json:"phonemes,omitempty"`
-	
-	// Sentiment segments inline with the alternative, when ?sentiment=true .
-	SentimentSegments []SitSentimentSegment `json:"sentiment_segments,omitempty"`
 	
 	Summaries []Summary `json:"summaries,omitempty"`
 	
@@ -2803,11 +2746,11 @@ func (v *Alternative) SerializeMembers(s smithy.ShapeSerializer) {
 	if v.Confidence != nil { s.WriteFloat32(schemas.Alternative_confidence, *v.Confidence) }
 	if v.Entities != nil { serializeEntityList(s, schemas.Alternative_entities, v.Entities) }
 	if v.Languages != nil { serializeLanguageList(s, schemas.Alternative_languages, v.Languages) }
+	if v.LanguagesHinted != nil { serializeLanguageList(s, schemas.Alternative_languagesHinted, v.LanguagesHinted) }
 	if v.Paragraphs != nil { s.WriteStruct(schemas.Alternative_paragraphs)
 	v.Paragraphs.SerializeMembers(s)
 	s.CloseStruct() }
 	if v.Phonemes != nil { serializePhonemeWordList(s, schemas.Alternative_phonemes, v.Phonemes) }
-	if v.SentimentSegments != nil { serializeSitSentimentSegmentList(s, schemas.Alternative_sentimentSegments, v.SentimentSegments) }
 	if v.Summaries != nil { serializeSummaryList(s, schemas.Alternative_summaries, v.Summaries) }
 	if v.Topics != nil { serializeTopicSegmentList(s, schemas.Alternative_topics, v.Topics) }
 	if v.Transcript != nil { s.WriteString(schemas.Alternative_transcript, *v.Transcript) }
@@ -2824,13 +2767,13 @@ func (v *Alternative) Deserialize(d smithy.ShapeDeserializer) error {
 			return deserializeEntityList(d, schemas.Alternative_entities, &v.Entities)
 			case schemas.Alternative_languages:
 			return deserializeLanguageList(d, schemas.Alternative_languages, &v.Languages)
+			case schemas.Alternative_languagesHinted:
+			return deserializeLanguageList(d, schemas.Alternative_languagesHinted, &v.LanguagesHinted)
 			case schemas.Alternative_paragraphs:
 			v.Paragraphs = &Paragraphs{}
 			return v.Paragraphs.Deserialize(d)
 			case schemas.Alternative_phonemes:
 			return deserializePhonemeWordList(d, schemas.Alternative_phonemes, &v.Phonemes)
-			case schemas.Alternative_sentimentSegments:
-			return deserializeSitSentimentSegmentList(d, schemas.Alternative_sentimentSegments, &v.SentimentSegments)
 			case schemas.Alternative_summaries:
 			return deserializeSummaryList(d, schemas.Alternative_summaries, &v.Summaries)
 			case schemas.Alternative_topics:
@@ -3038,6 +2981,55 @@ func (v *Intent) Deserialize(d smithy.ShapeDeserializer) error {
 	})
 }
 
+// A transcript segment where intents were detected. Mirrors TopicSegment .
+type IntentSegment struct {
+	
+	// This member is required.
+	EndWord *int32 `json:"end_word"`
+	
+	// This member is required.
+	Intents []Intent `json:"intents"`
+	
+	// This member is required.
+	StartWord *int32 `json:"start_word"`
+	
+	// This member is required.
+	Text *string `json:"text"`
+	
+	noSmithyDocumentSerde
+}
+
+func (v *IntentSegment) Serialize(s smithy.ShapeSerializer) {
+	s.WriteStruct(schemas.IntentSegment)
+	v.SerializeMembers(s)
+	s.CloseStruct()
+}
+
+func (v *IntentSegment) SerializeMembers(s smithy.ShapeSerializer) {
+	if v.EndWord != nil { s.WriteInt32(schemas.IntentSegment_endWord, *v.EndWord) }
+	if v.Intents != nil { serializeIntentList(s, schemas.IntentSegment_intents, v.Intents) }
+	if v.StartWord != nil { s.WriteInt32(schemas.IntentSegment_startWord, *v.StartWord) }
+	if v.Text != nil { s.WriteString(schemas.IntentSegment_text, *v.Text) }
+}
+func (v *IntentSegment) Deserialize(d smithy.ShapeDeserializer) error {
+	return smithy.ReadStruct(d, schemas.IntentSegment, func(s *smithy.Schema) error {
+		switch s {
+			case schemas.IntentSegment_endWord:
+			v.EndWord = new(int32)
+			return d.ReadInt32(schemas.IntentSegment_endWord, v.EndWord)
+			case schemas.IntentSegment_intents:
+			return deserializeIntentList(d, schemas.IntentSegment_intents, &v.Intents)
+			case schemas.IntentSegment_startWord:
+			v.StartWord = new(int32)
+			return d.ReadInt32(schemas.IntentSegment_startWord, v.StartWord)
+			case schemas.IntentSegment_text:
+			v.Text = new(string)
+			return d.ReadString(schemas.IntentSegment_text, v.Text)
+		}
+		return nil
+	})
+}
+
 type ModelInfo struct {
 	
 	Arch *string `json:"arch,omitempty"`
@@ -3072,6 +3064,65 @@ func (v *ModelInfo) Deserialize(d smithy.ShapeDeserializer) error {
 			case schemas.ModelInfo_version:
 			v.Version = new(string)
 			return d.ReadString(schemas.ModelInfo_version, v.Version)
+		}
+		return nil
+	})
+}
+
+type SitSentimentSegment struct {
+	
+	// This member is required.
+	EndWord *int32 `json:"end_word"`
+	
+	// This member is required.
+	Sentiment Sentiment `json:"sentiment"`
+	
+	// This member is required.
+	SentimentScore *float64 `json:"sentiment_score"`
+	
+	// This member is required.
+	StartWord *int32 `json:"start_word"`
+	
+	Text *string `json:"text,omitempty"`
+	
+	noSmithyDocumentSerde
+}
+
+func (v *SitSentimentSegment) Serialize(s smithy.ShapeSerializer) {
+	s.WriteStruct(schemas.SitSentimentSegment)
+	v.SerializeMembers(s)
+	s.CloseStruct()
+}
+
+func (v *SitSentimentSegment) SerializeMembers(s smithy.ShapeSerializer) {
+	if v.EndWord != nil { s.WriteInt32(schemas.SitSentimentSegment_endWord, *v.EndWord) }
+	if v.Sentiment != "" { s.WriteString(schemas.SitSentimentSegment_sentiment, string(v.Sentiment)) }
+	if v.SentimentScore != nil { s.WriteFloat64(schemas.SitSentimentSegment_sentimentScore, *v.SentimentScore) }
+	if v.StartWord != nil { s.WriteInt32(schemas.SitSentimentSegment_startWord, *v.StartWord) }
+	if v.Text != nil { s.WriteString(schemas.SitSentimentSegment_text, *v.Text) }
+}
+func (v *SitSentimentSegment) Deserialize(d smithy.ShapeDeserializer) error {
+	return smithy.ReadStruct(d, schemas.SitSentimentSegment, func(s *smithy.Schema) error {
+		switch s {
+			case schemas.SitSentimentSegment_endWord:
+			v.EndWord = new(int32)
+			return d.ReadInt32(schemas.SitSentimentSegment_endWord, v.EndWord)
+			case schemas.SitSentimentSegment_sentiment:
+			var ev string
+			if err := d.ReadString(schemas.SitSentimentSegment_sentiment, &ev); err != nil {
+			    return err
+			}
+			v.Sentiment = Sentiment(ev)
+			return nil
+			case schemas.SitSentimentSegment_sentimentScore:
+			v.SentimentScore = new(float64)
+			return d.ReadFloat64(schemas.SitSentimentSegment_sentimentScore, v.SentimentScore)
+			case schemas.SitSentimentSegment_startWord:
+			v.StartWord = new(int32)
+			return d.ReadInt32(schemas.SitSentimentSegment_startWord, v.StartWord)
+			case schemas.SitSentimentSegment_text:
+			v.Text = new(string)
+			return d.ReadString(schemas.SitSentimentSegment_text, v.Text)
 		}
 		return nil
 	})
@@ -3299,6 +3350,12 @@ type SentimentAggregate struct {
 	// This member is required.
 	SentimentScore *float64 `json:"sentiment_score"`
 	
+	// End of the aggregated span, in seconds. Not always present.
+	EndTime *float32 `json:"end_time,omitempty"`
+	
+	// Start of the aggregated span, in seconds. Not always present.
+	StartTime *float32 `json:"start_time,omitempty"`
+	
 	noSmithyDocumentSerde
 }
 
@@ -3309,12 +3366,17 @@ func (v *SentimentAggregate) Serialize(s smithy.ShapeSerializer) {
 }
 
 func (v *SentimentAggregate) SerializeMembers(s smithy.ShapeSerializer) {
+	if v.EndTime != nil { s.WriteFloat32(schemas.SentimentAggregate_endTime, *v.EndTime) }
 	if v.Sentiment != "" { s.WriteString(schemas.SentimentAggregate_sentiment, string(v.Sentiment)) }
 	if v.SentimentScore != nil { s.WriteFloat64(schemas.SentimentAggregate_sentimentScore, *v.SentimentScore) }
+	if v.StartTime != nil { s.WriteFloat32(schemas.SentimentAggregate_startTime, *v.StartTime) }
 }
 func (v *SentimentAggregate) Deserialize(d smithy.ShapeDeserializer) error {
 	return smithy.ReadStruct(d, schemas.SentimentAggregate, func(s *smithy.Schema) error {
 		switch s {
+			case schemas.SentimentAggregate_endTime:
+			v.EndTime = new(float32)
+			return d.ReadFloat32(schemas.SentimentAggregate_endTime, v.EndTime)
 			case schemas.SentimentAggregate_sentiment:
 			var ev string
 			if err := d.ReadString(schemas.SentimentAggregate_sentiment, &ev); err != nil {
@@ -3325,6 +3387,9 @@ func (v *SentimentAggregate) Deserialize(d smithy.ShapeDeserializer) error {
 			case schemas.SentimentAggregate_sentimentScore:
 			v.SentimentScore = new(float64)
 			return d.ReadFloat64(schemas.SentimentAggregate_sentimentScore, v.SentimentScore)
+			case schemas.SentimentAggregate_startTime:
+			v.StartTime = new(float32)
+			return d.ReadFloat32(schemas.SentimentAggregate_startTime, v.StartTime)
 		}
 		return nil
 	})
@@ -3334,6 +3399,11 @@ type AverageSentiment struct {
 	
 	// This member is required.
 	Average *SentimentAggregate `json:"average"`
+	
+	// Sentiment for each segment of the transcript.
+	//
+	// This member is required.
+	Segments []SitSentimentSegment `json:"segments"`
 	
 	noSmithyDocumentSerde
 }
@@ -3348,6 +3418,7 @@ func (v *AverageSentiment) SerializeMembers(s smithy.ShapeSerializer) {
 	if v.Average != nil { s.WriteStruct(schemas.AverageSentiment_average)
 	v.Average.SerializeMembers(s)
 	s.CloseStruct() }
+	if v.Segments != nil { serializeSitSentimentSegmentList(s, schemas.AverageSentiment_segments, v.Segments) }
 }
 func (v *AverageSentiment) Deserialize(d smithy.ShapeDeserializer) error {
 	return smithy.ReadStruct(d, schemas.AverageSentiment, func(s *smithy.Schema) error {
@@ -3355,6 +3426,77 @@ func (v *AverageSentiment) Deserialize(d smithy.ShapeDeserializer) error {
 			case schemas.AverageSentiment_average:
 			v.Average = &SentimentAggregate{}
 			return v.Average.Deserialize(d)
+			case schemas.AverageSentiment_segments:
+			return deserializeSitSentimentSegmentList(d, schemas.AverageSentiment_segments, &v.Segments)
+		}
+		return nil
+	})
+}
+
+type DiarizeInfo struct {
+	
+	// Architecture family of the diarizer, such as v1 or v2 .
+	//
+	// This member is required.
+	Arch *string `json:"arch"`
+	
+	// Stable UUID for a specific model instance. UUID v4 in canonical lowercase
+	// string form. Distinct from ModelId (which is a human-readable family label like
+	// nova-3-general ) — ModelUuid identifies the exact deployed model build.
+	//
+	// This member is required.
+	ModelUuid *string `json:"model_uuid"`
+	
+	noSmithyDocumentSerde
+}
+
+func (v *DiarizeInfo) Serialize(s smithy.ShapeSerializer) {
+	s.WriteStruct(schemas.DiarizeInfo)
+	v.SerializeMembers(s)
+	s.CloseStruct()
+}
+
+func (v *DiarizeInfo) SerializeMembers(s smithy.ShapeSerializer) {
+	if v.Arch != nil { s.WriteString(schemas.DiarizeInfo_arch, *v.Arch) }
+	if v.ModelUuid != nil { s.WriteString(schemas.DiarizeInfo_modelUuid, *v.ModelUuid) }
+}
+func (v *DiarizeInfo) Deserialize(d smithy.ShapeDeserializer) error {
+	return smithy.ReadStruct(d, schemas.DiarizeInfo, func(s *smithy.Schema) error {
+		switch s {
+			case schemas.DiarizeInfo_arch:
+			v.Arch = new(string)
+			return d.ReadString(schemas.DiarizeInfo_arch, v.Arch)
+			case schemas.DiarizeInfo_modelUuid:
+			v.ModelUuid = new(string)
+			return d.ReadString(schemas.DiarizeInfo_modelUuid, v.ModelUuid)
+		}
+		return nil
+	})
+}
+
+// Document-level intents: the transcript segments where intents were detected.
+type IntentsResult struct {
+	
+	// This member is required.
+	Segments []IntentSegment `json:"segments"`
+	
+	noSmithyDocumentSerde
+}
+
+func (v *IntentsResult) Serialize(s smithy.ShapeSerializer) {
+	s.WriteStruct(schemas.IntentsResult)
+	v.SerializeMembers(s)
+	s.CloseStruct()
+}
+
+func (v *IntentsResult) SerializeMembers(s smithy.ShapeSerializer) {
+	if v.Segments != nil { serializeIntentSegmentList(s, schemas.IntentsResult_segments, v.Segments) }
+}
+func (v *IntentsResult) Deserialize(d smithy.ShapeDeserializer) error {
+	return smithy.ReadStruct(d, schemas.IntentsResult, func(s *smithy.Schema) error {
+		switch s {
+			case schemas.IntentsResult_segments:
+			return deserializeIntentSegmentList(d, schemas.IntentsResult_segments, &v.Segments)
 		}
 		return nil
 	})
@@ -3674,6 +3816,9 @@ type ResponseMetadata struct {
 	// debug correlation.
 	TransactionKey *string `json:"transaction_key"`
 	
+	// The diarizer that ran. Present when diarization was requested.
+	DiarizeInfo *DiarizeInfo `json:"diarize_info,omitempty"`
+	
 	Extra map[string]string `json:"extra,omitempty"`
 	
 	// Token-count metadata for intent detection. Present when ?intents=true .
@@ -3715,6 +3860,9 @@ func (v *ResponseMetadata) Serialize(s smithy.ShapeSerializer) {
 func (v *ResponseMetadata) SerializeMembers(s smithy.ShapeSerializer) {
 	if v.Channels != nil { s.WriteInt32(schemas.ResponseMetadata_channels, *v.Channels) }
 	if v.Created != nil { s.WriteString(schemas.ResponseMetadata_created, *v.Created) }
+	if v.DiarizeInfo != nil { s.WriteStruct(schemas.ResponseMetadata_diarizeInfo)
+	v.DiarizeInfo.SerializeMembers(s)
+	s.CloseStruct() }
 	if v.Duration != nil { s.WriteFloat32(schemas.ResponseMetadata_duration, *v.Duration) }
 	if v.Extra != nil { serializeExtraMap(s, schemas.ResponseMetadata_extra, v.Extra) }
 	if v.IntentsInfo != nil { s.WriteStruct(schemas.ResponseMetadata_intentsInfo)
@@ -3747,6 +3895,9 @@ func (v *ResponseMetadata) Deserialize(d smithy.ShapeDeserializer) error {
 			case schemas.ResponseMetadata_created:
 			v.Created = new(string)
 			return d.ReadString(schemas.ResponseMetadata_created, v.Created)
+			case schemas.ResponseMetadata_diarizeInfo:
+			v.DiarizeInfo = &DiarizeInfo{}
+			return v.DiarizeInfo.Deserialize(d)
 			case schemas.ResponseMetadata_duration:
 			v.Duration = new(float32)
 			return d.ReadFloat32(schemas.ResponseMetadata_duration, v.Duration)
@@ -3789,22 +3940,94 @@ func (v *ResponseMetadata) Deserialize(d smithy.ShapeDeserializer) error {
 	})
 }
 
+// Document-level summary.
+type SummaryResult struct {
+	
+	// failure is returned when the audio is not in English.
+	//
+	// This member is required.
+	Result SummaryStatus `json:"result"`
+	
+	// The summary text.
+	//
+	// This member is required.
+	Short *string `json:"short"`
+	
+	noSmithyDocumentSerde
+}
+
+func (v *SummaryResult) Serialize(s smithy.ShapeSerializer) {
+	s.WriteStruct(schemas.SummaryResult)
+	v.SerializeMembers(s)
+	s.CloseStruct()
+}
+
+func (v *SummaryResult) SerializeMembers(s smithy.ShapeSerializer) {
+	if v.Result != "" { s.WriteString(schemas.SummaryResult_result, string(v.Result)) }
+	if v.Short != nil { s.WriteString(schemas.SummaryResult_short, *v.Short) }
+}
+func (v *SummaryResult) Deserialize(d smithy.ShapeDeserializer) error {
+	return smithy.ReadStruct(d, schemas.SummaryResult, func(s *smithy.Schema) error {
+		switch s {
+			case schemas.SummaryResult_result:
+			var ev string
+			if err := d.ReadString(schemas.SummaryResult_result, &ev); err != nil {
+			    return err
+			}
+			v.Result = SummaryStatus(ev)
+			return nil
+			case schemas.SummaryResult_short:
+			v.Short = new(string)
+			return d.ReadString(schemas.SummaryResult_short, v.Short)
+		}
+		return nil
+	})
+}
+
+// Document-level topics: the transcript segments where topics were detected.
+type TopicsResult struct {
+	
+	// This member is required.
+	Segments []TopicSegment `json:"segments"`
+	
+	noSmithyDocumentSerde
+}
+
+func (v *TopicsResult) Serialize(s smithy.ShapeSerializer) {
+	s.WriteStruct(schemas.TopicsResult)
+	v.SerializeMembers(s)
+	s.CloseStruct()
+}
+
+func (v *TopicsResult) SerializeMembers(s smithy.ShapeSerializer) {
+	if v.Segments != nil { serializeTopicSegmentList(s, schemas.TopicsResult_segments, v.Segments) }
+}
+func (v *TopicsResult) Deserialize(d smithy.ShapeDeserializer) error {
+	return smithy.ReadStruct(d, schemas.TopicsResult, func(s *smithy.Schema) error {
+		switch s {
+			case schemas.TopicsResult_segments:
+			return deserializeTopicSegmentList(d, schemas.TopicsResult_segments, &v.Segments)
+		}
+		return nil
+	})
+}
+
 type ResponseResults struct {
 	
 	// This member is required.
 	Channels []Channel `json:"channels"`
 	
 	// Document-level intents (when ?intents=true ).
-	Intents []Intent `json:"intents,omitempty"`
+	Intents *IntentsResult `json:"intents,omitempty"`
 	
 	// Document-level sentiments aggregate (when ?sentiment=true ).
 	Sentiments *AverageSentiment `json:"sentiments,omitempty"`
 	
-	// Document-level summaries (when ?summarize=v2 ).
-	Summary []Summary `json:"summary,omitempty"`
+	// Document-level summary (when ?summarize=v2 ).
+	Summary *SummaryResult `json:"summary,omitempty"`
 	
 	// Document-level topics (when ?topics=true ).
-	Topics []Topic `json:"topics,omitempty"`
+	Topics *TopicsResult `json:"topics,omitempty"`
 	
 	// Channel-aware utterance segmentation (when ?utterances=true ).
 	Utterances []Utterance `json:"utterances,omitempty"`
@@ -3820,12 +4043,18 @@ func (v *ResponseResults) Serialize(s smithy.ShapeSerializer) {
 
 func (v *ResponseResults) SerializeMembers(s smithy.ShapeSerializer) {
 	if v.Channels != nil { serializeChannelList(s, schemas.ResponseResults_channels, v.Channels) }
-	if v.Intents != nil { serializeIntentList(s, schemas.ResponseResults_intents, v.Intents) }
+	if v.Intents != nil { s.WriteStruct(schemas.ResponseResults_intents)
+	v.Intents.SerializeMembers(s)
+	s.CloseStruct() }
 	if v.Sentiments != nil { s.WriteStruct(schemas.ResponseResults_sentiments)
 	v.Sentiments.SerializeMembers(s)
 	s.CloseStruct() }
-	if v.Summary != nil { serializeSummaryList(s, schemas.ResponseResults_summary, v.Summary) }
-	if v.Topics != nil { serializeTopicList(s, schemas.ResponseResults_topics, v.Topics) }
+	if v.Summary != nil { s.WriteStruct(schemas.ResponseResults_summary)
+	v.Summary.SerializeMembers(s)
+	s.CloseStruct() }
+	if v.Topics != nil { s.WriteStruct(schemas.ResponseResults_topics)
+	v.Topics.SerializeMembers(s)
+	s.CloseStruct() }
 	if v.Utterances != nil { serializeUtteranceList(s, schemas.ResponseResults_utterances, v.Utterances) }
 }
 func (v *ResponseResults) Deserialize(d smithy.ShapeDeserializer) error {
@@ -3834,14 +4063,17 @@ func (v *ResponseResults) Deserialize(d smithy.ShapeDeserializer) error {
 			case schemas.ResponseResults_channels:
 			return deserializeChannelList(d, schemas.ResponseResults_channels, &v.Channels)
 			case schemas.ResponseResults_intents:
-			return deserializeIntentList(d, schemas.ResponseResults_intents, &v.Intents)
+			v.Intents = &IntentsResult{}
+			return v.Intents.Deserialize(d)
 			case schemas.ResponseResults_sentiments:
 			v.Sentiments = &AverageSentiment{}
 			return v.Sentiments.Deserialize(d)
 			case schemas.ResponseResults_summary:
-			return deserializeSummaryList(d, schemas.ResponseResults_summary, &v.Summary)
+			v.Summary = &SummaryResult{}
+			return v.Summary.Deserialize(d)
 			case schemas.ResponseResults_topics:
-			return deserializeTopicList(d, schemas.ResponseResults_topics, &v.Topics)
+			v.Topics = &TopicsResult{}
+			return v.Topics.Deserialize(d)
 			case schemas.ResponseResults_utterances:
 			return deserializeUtteranceList(d, schemas.ResponseResults_utterances, &v.Utterances)
 		}
@@ -8246,7 +8478,7 @@ func (v *SentimentsResult) Deserialize(d smithy.ShapeDeserializer) error {
 type SummaryResult struct {
 	
 	// This member is required.
-	Text *string `json:"text"`
+	Text *string
 	
 	noSmithyDocumentSerde
 }
