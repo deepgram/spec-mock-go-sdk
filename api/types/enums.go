@@ -145,8 +145,8 @@ type CallbackMethod string
 
 // Enum values for CallbackMethod
 const (
-	CallbackMethodPost CallbackMethod = "POST"
-	CallbackMethodPut CallbackMethod = "PUT"
+	CallbackMethodPost CallbackMethod = "post"
+	CallbackMethodPut CallbackMethod = "put"
 )
 
 // Values returns all known values for CallbackMethod. Note that this can be
@@ -155,8 +155,8 @@ const (
 // The ordering of this slice is not guaranteed to be stable across updates.
 func (CallbackMethod) Values() []CallbackMethod {
 	return []CallbackMethod{
-		"POST",
-		"PUT",
+		"post",
+		"put",
 	}
 }
 

@@ -3946,12 +3946,12 @@ type SummaryResult struct {
 	// failure is returned when the audio is not in English.
 	//
 	// This member is required.
-	Result SummaryStatus `json:"result"`
+	Result SummaryStatus
 	
 	// The summary text.
 	//
 	// This member is required.
-	Short *string `json:"short"`
+	Short *string
 	
 	noSmithyDocumentSerde
 }
@@ -8478,7 +8478,7 @@ func (v *SentimentsResult) Deserialize(d smithy.ShapeDeserializer) error {
 type SummaryResult struct {
 	
 	// This member is required.
-	Text *string
+	Text *string `json:"text"`
 	
 	noSmithyDocumentSerde
 }
