@@ -16,6 +16,7 @@
 // These values feed transport/http.Invoke[I, O any] which uses
 // reflection on the named fields to assemble *http.Request objects.
 
+
 package types
 
 import (
@@ -181,10 +182,18 @@ var TranscribeRoute = httptransport.HTTPRoute{
 		{GoField: "Dictation", WireName: "dictation"},
 		{GoField: "Measurements", WireName: "measurements"},
 		{GoField: "UttSplit", WireName: "utt_split"},
+		{GoField: "LanguageHint", WireName: "language_hint"},
+		{GoField: "CustomTopic", WireName: "custom_topic"},
+		{GoField: "CustomTopicMode", WireName: "custom_topic_mode"},
+		{GoField: "CustomIntent", WireName: "custom_intent"},
+		{GoField: "CustomIntentMode", WireName: "custom_intent_mode"},
+		{GoField: "Extra", WireName: "extra"},
+		{GoField: "RedactUsage", WireName: "redact_usage"},
 	},
 	HeaderFields: []httptransport.FieldBinding{
 		{GoField: "ContentType", WireName: "Content-Type"},
 	},
 	PayloadField: "Body",
-	DecodeError:  decodeTranscribeError,
+	DecodeError: decodeTranscribeError,
 }
+
